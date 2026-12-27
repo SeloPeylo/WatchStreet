@@ -154,6 +154,7 @@ LADDER_MAX_RUNGS = 8
 
 # Monthly depot summary: a position without a logged decision for longer than this is flagged.
 PORTFOLIO_REVIEW_DAYS = 90
+DEFAULT_BASE_CURRENCY = "EUR"  # portfolio totals and weights are shown in this currency
 MONTHS_DE = (
     "Januar", "Februar", "März", "April", "Mai", "Juni",
     "Juli", "August", "September", "Oktober", "November", "Dezember",

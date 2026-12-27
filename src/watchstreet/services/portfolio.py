@@ -14,6 +14,7 @@ from watchstreet.analysis.portfolio import (
     PositionCheck,
     exit_breaches,
     month_summary,
+    position_weights,
 )
 from watchstreet.constants import MIN_REASON_CHARS, PERCENT
 from watchstreet.domain import SubjectType
@@ -35,6 +36,7 @@ from watchstreet.models import (
 from watchstreet.services import macro
 from watchstreet.services.companies import company_view
 from watchstreet.services.facts import display_value
+from watchstreet.services.fx import load_rates
 from watchstreet.services.viewing import build_view
 from watchstreet.services.world import is_unproven
 from watchstreet.timeutil import utcnow
@@ -378,6 +380,74 @@ def holding_rows(session: Session, market: MarketService) -> list[HoldingRow]:
             )
         )
     return rows
+
+
+@dataclass(frozen=True)
+class Excluded:
+    """Something the total leaves out, and why; a sum must not look complete when it is not."""
+
+    symbol: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class Valuation:
+    """The depot in one currency. Totals are None if nothing in them could be converted."""
+
+    currency: str
+    total: float | None
+    excluded: list[Excluded]
+    weights: list[float | None]  # in the order of the rows
+    rates_as_of: date | None  # oldest rate behind the total; None if none was needed
+    realized: float | None
+    realized_excluded: list[Excluded]
+
+
+def _sum(amounts: Sequence[float], excluded: Sequence[Excluded]) -> float | None:
+    return None if excluded and not amounts else sum(amounts)
+
+
+def _no_rate(currency: str) -> str:
+    return f"kein Wechselkurs für {currency}" if currency else "Währung unbekannt"
+
+
+def valuation(
+    session: Session, rows: Sequence[HoldingRow], sales: Sequence[Decision], base: str, today: date
+) -> Valuation:
+    """Positions at the latest stored rate, realized results at the rate of the day of sale."""
+    currencies = [row.holding.stock.currency for row in rows]
+    rates = load_rates(session, base, {*currencies, *(sale.stock.currency for sale in sales)})
+    values = [
+        rates.convert(row.market_value, code, today)
+        for row, code in zip(rows, currencies, strict=True)
+    ]
+    excluded = [
+        Excluded(row.holding.stock.symbol, "kein Kurs" if row.price is None else _no_rate(code))
+        for row, code, value in zip(rows, currencies, values, strict=True)
+        if value is None
+    ]
+    priced = [sale for sale in sales if sale.snapshot.get("realized") is not None]
+    results = [
+        rates.convert(sale.snapshot["realized"], sale.stock.currency, sale.day) for sale in priced
+    ]
+    realized_excluded = [
+        Excluded(sale.stock.symbol, _no_rate(sale.stock.currency))
+        for sale, result in zip(priced, results, strict=True)
+        if result is None
+    ]
+    return Valuation(
+        currency=base,
+        total=_sum([v.amount for v in values if v], excluded),
+        excluded=excluded,
+        weights=position_weights(
+            [row.market_value for row in rows],
+            currencies,
+            [v.amount if v else None for v in values],
+        ),
+        rates_as_of=min((v.rate_day for v in values if v and v.rate_day), default=None),
+        realized=_sum([r.amount for r in results if r], realized_excluded),
+        realized_excluded=realized_excluded,
+    )
 
 
 def watch_entries(session: Session) -> list[WatchEntry]:

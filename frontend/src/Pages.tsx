@@ -4,6 +4,7 @@ import type { Json } from "./api";
 import { day, del, get, num, patch, post, put } from "./api";
 
 type Notify = (text: string) => void;
+const excluded = (rows: Json[]) => rows.map((x) => `${x.symbol} (${x.reason})`).join(", ");
 const STATE: Record<string, string> = { open: "offen", supported: "gestützt", contradicted: "widerlegt", unclear: "unklar" };
 
 type Sort = { key: string; up: boolean };
@@ -126,12 +127,15 @@ export function Portfolio({ notify }: { notify: Notify }) {
       </div>
       <div className="box section" data-testid="closed">
         <h2>Depot und Ergebnis</h2>
-        <p>Depotwert <b>{num(data.total_value)}</b> · realisiertes Ergebnis aus Verkäufen <b className={data.realized < 0 ? "down" : "up"}>{num(data.realized)}</b></p>
+        <p>Depotwert <b>{data.total_value != null ? `${num(data.total_value)} ${data.base_currency ?? ""}` : "unbekannt"}</b> · realisiertes Ergebnis aus Verkäufen <b className={data.realized == null ? "" : data.realized < 0 ? "down" : "up"}>{data.realized != null ? `${num(data.realized)} ${data.base_currency ?? ""}` : "unbekannt"}</b></p>
+        {data.excluded?.length > 0 && <p className="small alert">⚠ Nicht im Depotwert: {excluded(data.excluded)}</p>}
+        {data.realized_excluded?.length > 0 && <p className="small alert">⚠ Nicht im realisierten Ergebnis: {excluded(data.realized_excluded)}</p>}
+        {data.rates_as_of && <p className="muted small">Umgerechnet mit gespeicherten Wechselkursen vom {day(data.rates_as_of)}; Verkäufe mit dem Kurs vom Verkaufstag. Währungsgewinne seit dem Kauf sind im realisierten Ergebnis nicht enthalten.</p>}
         <p className="muted small">Die Gewichte stehen bei jeder Position. Wie viel du setzt, entscheidest du – das Werkzeug rechnet keine Positionsgrösse aus, weil das bekannte Wahrscheinlichkeiten vortäuschen würde.</p>
         <table><tbody>
           {(data.closed ?? []).map((c: Json, i: number) => (
             <tr key={i}><td>{day(c.day)}</td><td><b>{c.symbol}</b></td><td className="n">{num(c.quantity)} Stück{c.price != null ? ` zu ${num(c.price)}` : ""}</td>
-              <td className={`n ${c.realized != null && c.realized < 0 ? "down" : "up"}`}>{c.realized != null ? num(c.realized) : <span className="muted">ohne Preis</span>}</td><td className="small">{c.reason}</td></tr>
+              <td className={`n ${c.realized != null && c.realized < 0 ? "down" : "up"}`}>{c.realized != null ? `${num(c.realized)} ${c.currency}` : <span className="muted">ohne Preis</span>}</td><td className="small">{c.reason}</td></tr>
           ))}
           {(data.closed ?? []).length === 0 && <tr><td className="muted">Noch nichts verkauft.</td></tr>}
         </tbody></table>

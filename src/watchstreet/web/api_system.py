@@ -472,7 +472,6 @@ def _runway(session: Session, container: Container, company_id: int | None) -> f
 def portfolio_view(session: SessionDep, container: ContainerDep) -> dict[str, Any]:
     rows = portfolio.holding_rows(session, container.market)
     watch = portfolio.watch_entries(session)
-    total = sum(r.market_value or 0.0 for r in rows)
     exposures = {r.holding.id: _exposure(session, r.holding.stock_id) for r in rows}
     runways = {
         r.holding.id: _runway(
@@ -481,15 +480,22 @@ def portfolio_view(session: SessionDep, container: ContainerDep) -> dict[str, An
         for r in rows
     }
     closed = [d for d in portfolio.decisions(session) if d.kind == "sell"]
+    today = utcnow().date()
+    value = portfolio.valuation(session, rows, closed, container.settings.base_currency, today)
     return {
-        "total_value": total,
-        "realized": sum(d.snapshot.get("realized") or 0.0 for d in closed),
+        "base_currency": value.currency,
+        "total_value": value.total,
+        "excluded": [asdict(x) for x in value.excluded],
+        "rates_as_of": value.rates_as_of.isoformat() if value.rates_as_of else None,
+        "realized": value.realized,
+        "realized_excluded": [asdict(x) for x in value.realized_excluded],
         "closed": [
             {
                 "symbol": d.stock.symbol,
                 "day": d.day.isoformat(),
                 "quantity": d.quantity,
                 "price": d.price,
+                "currency": d.stock.currency,
                 "realized": d.snapshot.get("realized"),
                 "reason": d.reason,
             }
@@ -506,7 +512,7 @@ def portfolio_view(session: SessionDep, container: ContainerDep) -> dict[str, An
                 "bought_at": r.holding.bought_at.isoformat() if r.holding.bought_at else None,
                 "intent": r.holding.intent,
                 "exit_condition": r.holding.exit_condition,
-                "thesis": _thesis_row(thesis, utcnow().date(), direct=True)
+                "thesis": _thesis_row(thesis, today, direct=True)
                 if (thesis := session.get(Thesis, r.holding.thesis_id or 0))
                 else None,
                 "price": r.price,
@@ -516,13 +522,13 @@ def portfolio_view(session: SessionDep, container: ContainerDep) -> dict[str, An
                 "day_change_pct": r.day_change_pct,
                 "stop_price": r.holding.stop_price,
                 "min_runway_months": r.holding.min_runway_months,
-                "weight": r.market_value / total if r.market_value and total else None,
+                "weight": weight,
                 "alerts": _alerts(r, exposures[r.holding.id], runways[r.holding.id]),
                 **exposures[r.holding.id],
             }
-            for r in rows
+            for r, weight in zip(rows, value.weights, strict=True)
         ],
-        "month": asdict(portfolio.monthly_summary(session, rows, runways, utcnow().date())),
+        "month": asdict(portfolio.monthly_summary(session, rows, runways, today)),
         "watchlist": [
             {
                 "id": w.id,

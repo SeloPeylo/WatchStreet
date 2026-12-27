@@ -45,6 +45,7 @@ Pflichtwerte in `.env`:
 | `WATCHSTREET_SECRET_KEY` | langer Zufallswert (`openssl rand -hex 32`) |
 | `WATCHSTREET_API_TOKEN` | optional: Zugang für Skripte und Research-Agenten ([Import-API](import-api.md)) |
 | `POSTGRES_PASSWORD` | eigenes Datenbankpasswort |
+| `WATCHSTREET_BASE_CURRENCY` | optional: Währung von Depotwert und Gewichten (EUR, USD, CAD, AUD; Vorgabe EUR) |
 | `WATCHSTREET_SEC_USER_AGENT` | Name und Kontakt für Abrufe bei der SEC |
 
 Ports 80 und 443 müssen offen sein; Caddy holt das Zertifikat selbst.

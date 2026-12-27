@@ -59,17 +59,11 @@ from watchstreet.models import (
     Stock,
 )
 from watchstreet.services import macro
+from watchstreet.services.fx import FX, USD
 
 SHARE_PREFIX = "S:"
 SLOT = "$objekt"
 MIN_PATH = 2  # a change needs a start and an end
-USD = "USD"
-# listing currency -> (FRED series, True if the series is quoted as US dollars per unit)
-FX: dict[str, tuple[str, bool]] = {
-    "CAD": ("DEXCAUS", False),
-    "AUD": ("DEXUSAL", True),
-    "EUR": ("DEXUSEU", True),
-}
 YARDSTICKS: tuple[tuple[str, str, str], ...] = (
     ("usd", "US-Dollar", "nominal"),
     ("gold", "Gold", "Unzen Gold"),
