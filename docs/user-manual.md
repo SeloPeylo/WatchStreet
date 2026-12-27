@@ -308,12 +308,6 @@ ohne These ist als solche ausgewiesen.
 
 * **Depotwert und Gewichte:** Unter jeder Position steht ihr Anteil am Depot. Eine Positionsgrösse
   rechnet WatchStreet bewusst nicht aus.
-* **Währung:** Depotwert und realisiertes Ergebnis stehen in einer Währung, vorgegeben ist Euro
-  (Umgebungsvariable `WATCHSTREET_BASE_CURRENCY`: EUR, USD, CAD oder AUD). Umgerechnet wird mit den
-  gespeicherten Wechselkursen der Makro-Ansicht; das Datum steht dabei. Verkäufe zählen mit dem Kurs
-  vom Verkaufstag; Währungsgewinne seit dem Kauf sind nicht enthalten. Fehlt ein Aktien- oder
-  Wechselkurs, wird die Position genannt und nicht mitgezählt. Gewichte entfallen dann ganz, ausser
-  alle Positionen haben einen Kurs und dieselbe Währung.
 * **Nachkaufen** und **Verkaufen** (auch teilweise) gehen nur mit Begründung. Beim Verkauf mit Preis
   wird das Ergebnis gegen den Durchschnittskaufpreis festgehalten; „Depot und Ergebnis“ listet alle
   Verkäufe und die Summe.

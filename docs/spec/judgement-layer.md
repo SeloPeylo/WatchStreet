@@ -1,6 +1,6 @@
 # Entscheidungsebene: Prognosen, Prinzipien, Umdeutung
 
-Stand 27. Dezember 2026 · **Entwurf; gebaut ist nur die Währungsumrechnung (3.4).** Vertieft Schritt 3 aus
+Stand 27. Dezember 2026 · **Entwurf, nichts davon ist gebaut.** Vertieft Schritt 3 aus
 [`product-vision.md`](product-vision.md) (Abschnitte 4 und 7). Grundlage sind Konzepte aus einem
 früheren Entwurf für ein Entscheidungsjournal, zugeschnitten auf das vorhandene Datenmodell.
 
@@ -103,7 +103,7 @@ Startumfang der Grössen, als deklarative Tabelle mit Name, Einheit und Herkunft
 
 | Grösse | Quelle | Vorhanden |
 |---|---|---|
-| Positionsgewicht nach dem Kauf | Bestände, Kurse, Wechselkurse | berechenbar, siehe 3.4 |
+| Positionsgewicht nach dem Kauf | Bestände, Kurse, Wechselkurse | **nein**, siehe 3.4 |
 | Reichweite der Kasse in Monaten | `runway_months` | ja |
 | Finanzierungslücke | `funding_gap` | ja |
 | Anteil ungeprüfter Kennzahlen des Unternehmens | `is_unproven` | berechenbar |
@@ -136,9 +136,19 @@ der verletzenden Käufe. Unter zehn Fällen nur die Liste, keine Quote.
 
 ### 3.4 Vorbedingung: Gewichte in einer Währung
 
-Erfüllt durch `portfolio.valuation`: `total_value`, `realized` und `weight` werden in die
-Basiswährung umgerechnet. Fehlt ein Aktien- oder Wechselkurs, ist das Gewicht unbekannt, nicht null;
-eine Gewichtsregel ist dann „nicht prüfbar“.
+`GET /portfolio` addiert `market_value` heute über alle Positionen, ohne die Währung umzurechnen;
+dasselbe gilt für `realized`. In einem Depot mit CAD-, AUD- und USD-Werten sind `total_value` und
+`weight` damit falsch. Das ist ein Fehler im Bestand und vor Teil B zu beheben.
+
+Lösungsvorschlag (nicht gebaut):
+
+- Eine Basiswährung als Einstellung, Vorgabe EUR. Umgerechnet wird mit den gespeicherten FRED-Reihen
+  (`DEXUSEU`, `DEXCAUS`, `DEXUSAL`), die der Chart-Bereich schon nutzt; das Kursdatum steht dabei.
+- Verkäufe zählen mit dem Kurs vom Verkaufstag. Währungsgewinne seit dem Kauf sind dann nicht
+  enthalten, das muss an der Zahl stehen.
+- Fehlt ein Aktien- oder Wechselkurs, wird die Position genannt und nicht mitgezählt. Gewichte sind
+  dann unbekannt, nicht null, ausser alle Positionen haben einen Kurs und dieselbe Währung.
+- Tests legen ihre Wechselkurse selbst an: Die PostgreSQL-Testdatenbank enthält keine Makro-Reihen.
 
 ## 4. Teil C – Umdeutung
 
@@ -182,7 +192,7 @@ Was sich nicht nachträglich erheben lässt, kommt zuerst. Auswertungen können 
 |---|---|---|
 | 1 | Prognosen erfassen und auflösen (2.2), strukturierte Änderung (4.2) | ja |
 | 2 | Hinweis auf Umdeutung (Teil C) | nein |
-| 3 | Währungsumrechnung im Depot (3.4) – umgesetzt | nein |
+| 3 | Währungsumrechnung im Depot (3.4) | nein |
 | 4 | Prinzipien und Vorab-Prüfung (Teil B) | ja |
 | 5 | Kalibrierung (2.4), Vierfeldertafel (2.5) | ja |
 
@@ -218,5 +228,5 @@ Evidenz vorschlagen; ob eine Annahme gehalten hat, entscheidet der Nutzer.
 | 1 | Wahrscheinlichkeit Pflicht bei neuen Annahmen? | nein, sonst werden Annahmen gar nicht erst eingetragen |
 | 2 | Vorlauf von 30 Tagen richtig? | ja; für kürzere Termine keine Wertung |
 | 3 | Passen die sieben Begründungsarten? | vor Schritt 1 festlegen, spätere Änderungen zerreissen die Gruppen |
-| 4 | Basiswährung des Depots | entschieden: Einstellung `WATCHSTREET_BASE_CURRENCY`, Vorgabe EUR |
+| 4 | Basiswährung des Depots | Einstellung, Vorgabe EUR |
 | 5 | Unternehmen ohne Objekt, etwa Softwarefirmen | nicht Teil dieses Entwurfs; Teile A und C funktionieren für sie, `basis` bräuchte einen Wert mehr und damit den Verzicht auf einen anderen |

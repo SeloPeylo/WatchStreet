@@ -40,22 +40,6 @@ class MonthSummary:
     unreviewed: tuple[PositionCheck, ...]  # no logged decision for more than the review period
 
 
-def position_weights(
-    native: Sequence[float | None], currencies: Sequence[str], base: Sequence[float | None]
-) -> list[float | None]:
-    """Share of each position. Unknown for all as soon as one value cannot be compared.
-
-    Positions that all trade in one known currency need no exchange rate to be compared.
-    """
-    values = [v for v in base if v is not None]
-    if len(values) < len(base) and len(set(currencies)) == 1 and currencies[0]:
-        values = [v for v in native if v is not None]
-    total = sum(values)
-    if len(values) < len(base) or total <= 0:
-        return [None] * len(base)
-    return [v / total for v in values]
-
-
 def exit_breaches(
     price: float | None,
     stop_price: float | None,

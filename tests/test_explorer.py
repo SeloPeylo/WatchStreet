@@ -1097,9 +1097,7 @@ def test_trading_basics_add_partial_sale_weights_thresholds_and_company_list(cli
     row = next(h for h in data["holdings"] if h["symbol"] == "DJEX")
     assert row["quantity"] == 1500 and row["avg_price"] == 0.40
     assert round(sum(h["weight"] for h in data["holdings"]), 6) == 1.0
-    sale = data["closed"][0]
-    assert sale["symbol"] == "DJEX" and round(sale["realized"], 2) == 100.0  # in US dollars
-    assert data["base_currency"] == "EUR" and 0 < data["realized"] < 100.0  # total in euros
+    assert round(data["realized"], 2) == 100.0 and data["closed"][0]["symbol"] == "DJEX"
     assert any("Schwelle 5" in a for a in row["alerts"])  # price is below the stop
     assert any("Reichweite" in a for a in row["alerts"])  # cash is used up
     journal = client.get(f"{API}/portfolio/decisions").json()
