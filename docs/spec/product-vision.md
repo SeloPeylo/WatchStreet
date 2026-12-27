@@ -176,7 +176,7 @@ Margen gemeinsam neu rechnen.
 |---|---|---|
 | 1 | Kursverläufe speichern; Hebelkette; Massstab-Matrix | Kern des mehrdimensionalen Modells, ohne neue Abhängigkeit |
 | 2 | Eigentümer/Betreiber-Modell, Objektarten für Öl, Gas, Holz, erste Register | fachliche Breite |
-| 3 | Prinzipien, Vorab-Prüfung, bewertetes Protokoll | Entscheidungsebene, schwer kopierbar |
+| 3 | Prinzipien, Vorab-Prüfung, bewertetes Protokoll ([Entwurf](judgement-layer.md)) | Entscheidungsebene, schwer kopierbar |
 | 4 | Mandantentrennung, Anmeldung über Google | Voraussetzung für alles Öffentliche |
 | 5 | Lizenzregister, Kursanbieter mit Anzeigerecht, eigene Kacheln | harte Voraussetzung der Veröffentlichung |
 | 6 | Kontingente, Zahlung, Betreiber-Agent | Abonnement |

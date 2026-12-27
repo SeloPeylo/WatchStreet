@@ -16,6 +16,7 @@ docker compose up --build    # App + Worker + PostgreSQL
 | [`docs/user-manual.md`](docs/user-manual.md) | Benutzerhandbuch mit Screenshots (in der App unter „Handbuch“) |
 | [`docs/spec/world-explorer-spec.md`](docs/spec/world-explorer-spec.md) | Spezifikation und Designplan |
 | [`docs/spec/product-vision.md`](docs/spec/product-vision.md) | Zielbild: öffentliche Plattform, Wirtschaftlichkeit, Systemdesign, Charts, Öl/Gas/Holz |
+| [`docs/spec/judgement-layer.md`](docs/spec/judgement-layer.md) | Entwurf der Entscheidungsebene: Prognosen, Prinzipien, Umdeutung (nicht gebaut) |
 | [`docs/spec/requirements-review-2026-11.md`](docs/spec/requirements-review-2026-11.md) | Review-Runden und offene Anforderungen |
 | [`docs/deployment.md`](docs/deployment.md) | Betrieb als Webanwendung auf eigenem Server, Wahl des Sprachmodells |
 | [`docs/architecture.md`](docs/architecture.md) | Was gebaut ist und wie die Schichten zusammenhängen |
